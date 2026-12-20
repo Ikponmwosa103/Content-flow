@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, InputHTMLAttributes, ReactNode, TouchEvent } from 'react';
+import type { FormEvent, InputHTMLAttributes, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, Show, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -424,7 +424,7 @@ function CreatePage() {
   if (brands.isError) return <Page title="Create" subtitle="Turn a clear brief into a useful first draft."><ErrorBlock retry={() => void brands.refetch()} /></Page>;
   const brandList = brands.data ?? [];
   return <Page title="Create" subtitle="Turn a clear brief into a useful first draft.">
-    <div className="create-mode-tabs" role="tablist" aria-label="Creation type">
+    <div className="create-mode-tabs" data-mode={createMode} role="tablist" aria-label="Creation type">
       <button type="button" role="tab" aria-selected={createMode === 'text'} className={`create-mode-tab ${createMode === 'text' ? 'active' : ''}`} onClick={() => setCreateMode('text')}>Text Generation</button>
       <button type="button" role="tab" aria-selected={createMode === 'image'} className={`create-mode-tab ${createMode === 'image' ? 'active' : ''}`} onClick={() => setCreateMode('image')}>Image Generation</button>
     </div>
