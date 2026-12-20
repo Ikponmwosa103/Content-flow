@@ -176,36 +176,55 @@ const navItems = [
 ];
 function AppShell({ children, title, subtitle, action }: { children: ReactNode; title: string; subtitle: string; action?: ReactNode }) {
   const [loc] = useLocation(); const { signOut } = useClerk(); const { user } = useUser(); const [mobileOpen, setMobileOpen] = useState(false); const workspace = useGetWorkspace();
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const gestureStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const health = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchInterval: 60000 } });
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileOpen(false); };
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target || sidebarRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      setMobileOpen(false);
     };
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsidePointer, true);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsidePointer, true);
+    };
   }, [mobileOpen]);
 
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    const touch = event.touches[0];
-    touchStart.current = { x: touch.clientX, y: touch.clientY };
-  };
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start || !window.matchMedia('(max-width: 760px)').matches) return;
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    if (Math.abs(deltaX) < 64 || Math.abs(deltaY) > 80) return;
-    if (mobileOpen && deltaX < 0) setMobileOpen(false);
-    else if (!mobileOpen && start.x <= 28 && deltaX > 0) setMobileOpen(true);
-  };
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !window.matchMedia('(max-width: 760px)').matches) return;
+      gestureStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      const start = gestureStart.current;
+      gestureStart.current = null;
+      if (!start || start.pointerId !== event.pointerId || event.pointerType !== 'touch' || !window.matchMedia('(max-width: 760px)').matches) return;
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      if (Math.abs(deltaX) < 48 || Math.abs(deltaY) > 90) return;
+      if (mobileOpen && deltaX < 0) setMobileOpen(false);
+      else if (!mobileOpen && start.x <= 36 && deltaX > 0) setMobileOpen(true);
+    };
+    const clearGesture = () => { gestureStart.current = null; };
+    document.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('pointerup', onPointerUp, { passive: true });
+    document.addEventListener('pointercancel', clearGesture, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', clearGesture);
+    };
+  }, [mobileOpen]);
 
-  return <div className="app-frame" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-    <aside id="contentflow-sidebar" className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
+  return <div className="app-frame">
+    <aside ref={sidebarRef} id="contentflow-sidebar" className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
       <Link href="/dashboard" className="side-brand" data-testid="link-brand-home"><BrandMark /></Link>
       <Link href="/settings" className="workspace-chip" data-testid="link-workspace-settings"><span className="workspace-avatar">{(workspace.data?.name || user?.firstName || 'W').slice(0, 1).toUpperCase()}</span><span><b>{workspace.data?.name || 'Your workspace'}</b><small>Creator workspace</small></span><MoreHorizontal size={17} /></Link>
       <p className="side-label">WORKSPACE</p>
@@ -214,7 +233,7 @@ function AppShell({ children, title, subtitle, action }: { children: ReactNode; 
     </aside>
     {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)} />}
     <main className="main-area">
-      <header className="topbar"><button className="mobile-menu icon-btn" onClick={() => setMobileOpen(v => !v)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="contentflow-sidebar" data-testid="button-mobile-menu"><Menu size={20} /></button><div className="crumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><span className="connection-status"><i className={`health-dot ${health.isError ? 'is-down' : health.data ? 'is-up' : ''}`} />{health.isLoading ? 'Connecting' : health.isError ? 'Offline' : 'Connected'}</span><Link href="/create" className="btn btn-primary top-create" data-testid="link-create-top"><Plus size={16} /> New draft</Link></div></header>
+      <header className="topbar"><button ref={menuButtonRef} className="mobile-menu icon-btn" onClick={() => setMobileOpen(v => !v)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="contentflow-sidebar" data-testid="button-mobile-menu"><Menu size={20} /></button><div className="crumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><span className="connection-status"><i className={`health-dot ${health.isError ? 'is-down' : health.data ? 'is-up' : ''}`} />{health.isLoading ? 'Connecting' : health.isError ? 'Offline' : 'Connected'}</span><Link href="/create" className="btn btn-primary top-create" data-testid="link-create-top"><Plus size={16} /> New draft</Link></div></header>
       <div className="page-wrap"><div className="page-heading"><div><p className="eyebrow">YOUR CONTENT DESK</p><h1 className="font-display">{title}</h1><p className="page-subtitle">{subtitle}</p></div>{action}</div>{children}</div>
     </main>
   </div>;
