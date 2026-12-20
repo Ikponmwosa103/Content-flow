@@ -277,9 +277,18 @@ body {
   to { opacity: 1; }
 }
 
-/* Keep the Text Generation selection in the same cool teal family as Image Studio. */
-.create-mode-tab.active {
-  color: #087f86 !important;
-  border-color: #c9dcf5 !important;
-  box-shadow: 0 2px 8px rgba(25, 66, 105, .1) !important;
+/* Give Text Generation a clearly visible selected state matching the Image Studio accent. */
+.create-mode-tabs[data-mode="text"] .create-mode-tab[aria-selected="true"] {
+  background: #e9f6eb !important;
+  color: #12863a !important;
+  border-color: #cce7d2 !important;
+  box-shadow: 0 2px 8px rgba(18, 134, 58, .14) !important;
+}
+
+/* Keep the mobile drawer and its backdrop in a predictable hit-test order. */
+@media (max-width: 760px) {
+  .app-frame { position: relative; isolation: isolate; }
+  .main-area { position: relative; z-index: 1; }
+  .sidebar-backdrop { z-index: 60 !important; pointer-events: auto !important; }
+  .sidebar { z-index: 70 !important; touch-action: pan-y; }
 }
