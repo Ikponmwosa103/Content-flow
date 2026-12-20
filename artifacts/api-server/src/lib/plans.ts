@@ -14,7 +14,7 @@ export const PLAN_OPTIONS = [
     availableForUpgrade: false,
     features: [
       "₦0/month",
-      "10 successful AI generations per UTC calendar month",
+      "10 successful AI generations per monthly billing period",
       "Maximum 1 brand profile",
       "Basic content calendar",
       "Basic content export",
@@ -36,7 +36,7 @@ export const PLAN_OPTIONS = [
     availableForUpgrade: true,
     features: [
       "₦3,000/month",
-      "100 successful AI generations per UTC calendar month",
+      "100 successful AI generations per monthly billing period",
       "Maximum 3 brand profiles",
       "Full content calendar",
       "Full available export functionality",
@@ -57,7 +57,7 @@ export const PLAN_OPTIONS = [
     availableForUpgrade: true,
     features: [
       "₦7,000/month",
-      "300 successful AI generations per UTC calendar month",
+      "300 successful AI generations per monthly billing period",
       "Maximum 10 brand profiles",
       "Full content calendar",
       "Full available export functionality",
