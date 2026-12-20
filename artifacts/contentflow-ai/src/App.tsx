@@ -176,17 +176,45 @@ const navItems = [
 ];
 function AppShell({ children, title, subtitle, action }: { children: ReactNode; title: string; subtitle: string; action?: ReactNode }) {
   const [loc] = useLocation(); const { signOut } = useClerk(); const { user } = useUser(); const [mobileOpen, setMobileOpen] = useState(false); const workspace = useGetWorkspace();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const health = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchInterval: 60000 } });
-  return <div className="app-frame">
-    <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [mobileOpen]);
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || !window.matchMedia('(max-width: 760px)').matches) return;
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 64 || Math.abs(deltaY) > 80) return;
+    if (mobileOpen && deltaX < 0) setMobileOpen(false);
+    else if (!mobileOpen && start.x <= 28 && deltaX > 0) setMobileOpen(true);
+  };
+
+  return <div className="app-frame" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+    <aside id="contentflow-sidebar" className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
       <Link href="/dashboard" className="side-brand" data-testid="link-brand-home"><BrandMark /></Link>
       <Link href="/settings" className="workspace-chip" data-testid="link-workspace-settings"><span className="workspace-avatar">{(workspace.data?.name || user?.firstName || 'W').slice(0, 1).toUpperCase()}</span><span><b>{workspace.data?.name || 'Your workspace'}</b><small>Creator workspace</small></span><MoreHorizontal size={17} /></Link>
       <p className="side-label">WORKSPACE</p>
       <nav className="side-nav" aria-label="Main navigation">{navItems.map(({ href, label: text, icon: Icon }) => <Link href={href} key={href} onClick={() => setMobileOpen(false)} className={`nav-link ${loc === href ? 'nav-active' : ''}`} data-testid={`link-nav-${href.slice(1)}`}><Icon size={18} strokeWidth={1.8} /><span>{text}</span>{href === '/create' && <span className="nav-new">NEW</span>}</Link>)}</nav>
       <div className="sidebar-bottom"><div className="health-line"><span className={`health-dot ${health.isError ? 'is-down' : health.data ? 'is-up' : ''}`} /><span>{health.isLoading ? 'Connecting…' : health.isError ? 'Connection issue' : 'All systems connected'}</span></div><button className="profile-row" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-sign-out"><span className="profile-avatar">{user?.firstName?.[0] || 'C'}</span><span><b>{user?.fullName || 'Creator'}</b><small>Sign out</small></span><LogOut size={15} /></button></div>
     </aside>
+    {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)} />}
     <main className="main-area">
-      <header className="topbar"><button className="mobile-menu icon-btn" onClick={() => setMobileOpen(v => !v)} aria-label="Open menu" data-testid="button-mobile-menu"><Menu size={20} /></button><div className="crumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><span className="connection-status"><i className={`health-dot ${health.isError ? 'is-down' : health.data ? 'is-up' : ''}`} />{health.isLoading ? 'Connecting' : health.isError ? 'Offline' : 'Connected'}</span><Link href="/create" className="btn btn-primary top-create" data-testid="link-create-top"><Plus size={16} /> New draft</Link></div></header>
+      <header className="topbar"><button className="mobile-menu icon-btn" onClick={() => setMobileOpen(v => !v)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="contentflow-sidebar" data-testid="button-mobile-menu"><Menu size={20} /></button><div className="crumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{title}</b></div><div className="top-actions"><span className="connection-status"><i className={`health-dot ${health.isError ? 'is-down' : health.data ? 'is-up' : ''}`} />{health.isLoading ? 'Connecting' : health.isError ? 'Offline' : 'Connected'}</span><Link href="/create" className="btn btn-primary top-create" data-testid="link-create-top"><Plus size={16} /> New draft</Link></div></header>
       <div className="page-wrap"><div className="page-heading"><div><p className="eyebrow">YOUR CONTENT DESK</p><h1 className="font-display">{title}</h1><p className="page-subtitle">{subtitle}</p></div>{action}</div>{children}</div>
     </main>
   </div>;
