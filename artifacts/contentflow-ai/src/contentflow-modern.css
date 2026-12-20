@@ -330,3 +330,102 @@ body {
   border-color: #20b85a !important;
   box-shadow: 0 0 0 3px rgba(32,184,90,.18) !important;
 }
+
+
+/* Calendar layout: consistent month grid, readable heading, and clean single borders. */
+.calendar-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e9e3 !important;
+  border-radius: 16px !important;
+}
+.calendar-panel .calendar-toolbar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.calendar-panel .calendar-toolbar > div:first-child {
+  min-width: 0;
+}
+.calendar-panel .calendar-toolbar h2,
+.calendar-panel h2[data-testid="text-calendar-month"] {
+  color: #142218 !important;
+  opacity: 1 !important;
+  font-size: clamp(21px, 2vw, 27px) !important;
+  line-height: 1.2 !important;
+  overflow-wrap: anywhere;
+}
+.calendar-grid {
+  width: 100%;
+  min-width: 0;
+}
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+}
+.calendar-weekdays span {
+  min-width: 0;
+  text-align: center;
+  padding: 12px 5px !important;
+  color: #657368 !important;
+  font-size: 10px !important;
+  border-bottom: 1px solid #dfe7e0 !important;
+}
+.calendar-days {
+  border-left: 1px solid #e3e9e3;
+  border-top: 0;
+}
+.calendar-cell {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: clamp(88px, 8vw, 116px);
+  padding: 10px !important;
+  border: 0 !important;
+  border-right: 1px solid #e3e9e3 !important;
+  border-bottom: 1px solid #e3e9e3 !important;
+  background: #fff !important;
+  overflow-wrap: anywhere;
+}
+.calendar-cell:nth-child(7n) {
+  border-right: 0 !important;
+}
+.calendar-cell.calendar-blank {
+  background: #f8faf8 !important;
+}
+.calendar-day-number {
+  color: #34463a !important;
+  font-size: 11px !important;
+}
+.calendar-today-cell .calendar-day-number {
+  background: #287b59 !important;
+  color: #fff !important;
+}
+.calendar-event {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-legend {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: #69776d !important;
+}
+@media (max-width: 1024px) {
+  .calendar-panel { overflow-x: auto; }
+  .calendar-grid { min-width: 560px; }
+}
+@media (max-width: 600px) {
+  .calendar-panel { padding: 14px !important; }
+  .calendar-panel .calendar-toolbar { align-items: flex-start; }
+  .calendar-controls { flex-shrink: 0; }
+  .calendar-grid { min-width: 560px; }
+  .calendar-cell { min-height: 88px; padding: 7px !important; }
+}
