@@ -659,3 +659,52 @@ table {
     margin-bottom: 18px !important;
   }
 }
+
+
+/* Wide-screen workspace frame, matching the spacious public landing layout. */
+html, body, #root {
+  min-height: 100%;
+  width: 100%;
+}
+.app-frame {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+.main-area {
+  width: auto !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+}
+.page-wrap {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(28px, 3.2vw, 52px) clamp(28px, 5.2vw, 84px) clamp(36px, 4vw, 64px) !important;
+}
+.topbar {
+  padding-inline: clamp(24px, 4vw, 64px) !important;
+}
+@media (min-width: 1600px) {
+  .page-wrap {
+    padding-inline: clamp(72px, 5.5vw, 104px) !important;
+  }
+}
+@media (max-width: 760px) {
+  .app-frame {
+    width: 100% !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+  }
+  .page-wrap {
+    padding: 20px 14px 32px !important;
+  }
+  .topbar {
+    padding-inline: 12px !important;
+  }
+}
