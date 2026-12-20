@@ -429,3 +429,233 @@ body {
   .calendar-grid { min-width: 560px; }
   .calendar-cell { min-height: 88px; padding: 7px !important; }
 }
+
+
+/* Global workspace fit: keep every route inside the viewport width and scale
+   spacing/type fluidly instead of allowing cards and grids to spill off-screen. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+html {
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+}
+.app-frame {
+  width: min(100% - clamp(16px, 3vw, 48px), 1760px) !important;
+  min-width: 0 !important;
+  max-width: 1760px;
+}
+.sidebar, .main-area, .page-wrap, .page-heading,
+.page-heading > *, .main-area > *, .page-wrap > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.main-area {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0 !important;
+}
+.page-wrap {
+  width: 100%;
+  padding: clamp(18px, 2.4vw, 36px) clamp(16px, 2.8vw, 42px) clamp(24px, 3vw, 48px) !important;
+}
+.page-heading {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(10px, 1.5vw, 20px);
+}
+.page-heading h1 {
+  font-size: clamp(25px, 2.4vw, 36px) !important;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  min-width: 0;
+  gap: 12px;
+}
+.crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-actions {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.dashboard-grid,
+.create-layout,
+.image-studio-grid,
+.brand-detail-grid,
+.metric-stack,
+.form-two,
+.ai-calendar-form,
+.ai-calendar-posts {
+  min-width: 0;
+}
+.dashboard-grid > *,
+.create-layout > *,
+.image-studio-grid > *,
+.brand-detail-grid > *,
+.metric-stack > *,
+.form-two > *,
+.ai-calendar-form > *,
+.ai-calendar-posts > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.surface, .metric-card, .usage-panel, .content-panel, .upcoming-panel,
+.plan-card, .settings-panel, .brand-card, .library-card, .calendar-panel,
+.brief-panel, .image-studio, .ai-calendar-planner, .draft-stage {
+  min-width: 0;
+  max-width: 100%;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+input, select, textarea, button {
+  max-width: 100%;
+}
+pre, code, .row-title, .row-meta, .field-hint, .page-subtitle,
+.content-title, .brand-name, .plan-detail {
+  overflow-wrap: anywhere;
+}
+table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 1100px) {
+  .app-frame {
+    width: calc(100% - 24px) !important;
+    margin: 12px auto !important;
+  }
+  .sidebar {
+    width: 220px !important;
+    flex-basis: 220px !important;
+  }
+  .page-wrap {
+    padding-inline: clamp(16px, 2.2vw, 26px) !important;
+  }
+}
+@media (max-width: 760px) {
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .app-frame {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100dvh;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  .main-area {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .topbar {
+    width: 100%;
+    min-height: 60px !important;
+    padding-inline: 12px !important;
+    gap: 8px;
+  }
+  .top-actions {
+    gap: 8px;
+  }
+  .connection-status {
+    display: none;
+  }
+  .page-wrap {
+    width: 100%;
+    padding: 18px 14px 30px !important;
+  }
+  .page-heading {
+    align-items: flex-start;
+    margin-bottom: 18px !important;
+  }
+  .page-heading h1 {
+    font-size: clamp(24px, 6vw, 31px) !important;
+    line-height: 1.12;
+  }
+  .dashboard-grid,
+  .create-layout,
+  .image-studio-grid,
+  .brand-detail-grid,
+  .form-two,
+  .ai-calendar-form,
+  .ai-calendar-posts {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .dashboard-grid > *,
+  .dashboard-grid .welcome-panel,
+  .dashboard-grid .metric-stack,
+  .dashboard-grid .usage-panel,
+  .dashboard-grid .content-panel,
+  .dashboard-grid .upcoming-panel {
+    grid-column: 1 / -1 !important;
+  }
+  .metric-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .calendar-panel {
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+  }
+  .calendar-grid {
+    min-width: 520px;
+  }
+  .calendar-weekdays {
+    min-width: 520px;
+  }
+  .draft-stage {
+    position: relative !important;
+    top: auto !important;
+    min-height: 320px;
+  }
+}
+@media (max-width: 420px) {
+  .page-wrap {
+    padding-inline: 12px !important;
+  }
+  .metric-stack {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .top-create {
+    min-height: 34px;
+    padding-inline: 9px !important;
+    font-size: 10px;
+  }
+  .form-two {
+    gap: 10px;
+  }
+  .surface, .metric-card, .usage-panel, .content-panel, .upcoming-panel,
+  .plan-card, .settings-panel, .brand-card, .library-card, .brief-panel {
+    border-radius: 13px !important;
+  }
+}
+@media (max-height: 760px) and (min-width: 761px) {
+  .app-frame {
+    margin-block: 12px !important;
+    min-height: calc(100dvh - 24px) !important;
+  }
+  .page-wrap {
+    padding-block: 20px 28px !important;
+  }
+  .page-heading {
+    margin-bottom: 18px !important;
+  }
+}
