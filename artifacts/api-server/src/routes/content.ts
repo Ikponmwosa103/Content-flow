@@ -498,7 +498,7 @@ router.post("/generate", async (req, res): Promise<void> => {
   }
   if (reservation.kind === "quota_exhausted") {
     res.status(429).json({
-      error: `You've used all ${reservation.limit} AI generations for this UTC calendar month.`,
+      error: `You've used all ${reservation.limit} AI generations for this monthly billing period.`,
     });
     return;
   }

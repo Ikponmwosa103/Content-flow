@@ -19,7 +19,7 @@ after(async () => {
 
 
 test(
-  "monthly rollover isolates usage in UTC calendar months",
+  "usage rolls over on the workspace monthly anniversary",
   { skip: !database },
   async () => {
     const workspace = await createTestWorkspace(database!, "free");
@@ -29,17 +29,19 @@ test(
         requestId: randomUUID(),
         requestHash: "a".repeat(64),
         plan: PLAN_OPTIONS[0],
-        now: new Date("2026-10-31T23:59:00.000Z"),
+        periodAnchor: new Date("2026-10-27T09:15:00.000Z"),
+        now: new Date("2026-11-26T23:59:00.000Z"),
       });
       const second = await generationUsage!.reserveGeneration({
         workspaceId: workspace.id,
         requestId: randomUUID(),
         requestHash: "b".repeat(64),
         plan: PLAN_OPTIONS[0],
-        now: new Date("2026-11-01T00:01:00.000Z"),
+        periodAnchor: new Date("2026-10-27T09:15:00.000Z"),
+        now: new Date("2026-11-27T09:15:00.000Z"),
       });
-      assert.deepEqual(first, { kind: "reserved", periodStart: "2026-10-01" });
-      assert.deepEqual(second, { kind: "reserved", periodStart: "2026-11-01" });
+      assert.deepEqual(first, { kind: "reserved", periodStart: "2026-10-27" });
+      assert.deepEqual(second, { kind: "reserved", periodStart: "2026-11-27" });
     } finally {
       await workspace.cleanup();
     }
