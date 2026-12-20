@@ -5,8 +5,6 @@ import {
   ilike,
   lt,
   or,
-  desc,
-  isNotNull,
 } from "@workspace/db";
 import { Router } from "express";
 import {
@@ -29,7 +27,6 @@ import {
 import {
   contentsTable,
   db,
-  paymentsTable,
 } from "@workspace/db";
 import {
   getAuthenticatedUserId,
@@ -41,6 +38,7 @@ import {
   getContentItem,
   getContentItems,
   getUsageSummary,
+  getWorkspaceUsageAnchor,
 } from "../lib/contentflow";
 import { getPlanForWorkspace } from "../lib/plans";
 import {
@@ -61,36 +59,6 @@ import {
 
 const router = Router();
 router.use(requireAuth);
-
-/**
- * Resolve the true start of the current paid usage period.
- * Older paid workspaces may predate subscriptionStartedAt; their successful
- * payment timestamp is the authoritative anchor. Never infer it by subtracting
- * a fixed number of days from a clamped monthly renewal date.
- */
-async function getWorkspaceUsageAnchor(workspace: {
-  id: number;
-  plan: string;
-  createdAt: Date;
-  subscriptionStartedAt: Date | null;
-}): Promise<Date> {
-  if (workspace.plan === "free") return workspace.createdAt;
-  if (workspace.subscriptionStartedAt) return workspace.subscriptionStartedAt;
-
-  const [latestPaidPayment] = await db
-    .select({ paidAt: paymentsTable.paidAt })
-    .from(paymentsTable)
-    .where(and(
-      eq(paymentsTable.workspaceId, workspace.id),
-      eq(paymentsTable.planId, workspace.plan),
-      eq(paymentsTable.status, "success"),
-      isNotNull(paymentsTable.paidAt),
-    ))
-    .orderBy(desc(paymentsTable.paidAt))
-    .limit(1);
-
-  return latestPaidPayment?.paidAt ?? workspace.createdAt;
-}
 
 router.get("/contents", async (req, res): Promise<void> => {
   const userId = getAuthenticatedUserId(res);
@@ -498,11 +466,7 @@ router.post("/generate", async (req, res): Promise<void> => {
       requestId: input.requestId,
       requestHash: fingerprintGenerationPrompt(prompt),
       plan: getPlanForWorkspace(workspace.plan),
-      periodAnchor: workspace.plan === "free"
-        ? workspace.createdAt
-        : workspace.subscriptionStartedAt ?? (workspace.planRenewalAt
-          ? new Date(workspace.planRenewalAt.getTime() - 30 * 24 * 60 * 60 * 1000)
-          : workspace.createdAt),
+      periodAnchor: await getWorkspaceUsageAnchor(workspace),
     });
   } catch (err) {
     req.log.error(
