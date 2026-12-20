@@ -292,3 +292,41 @@ body {
   .sidebar-backdrop { z-index: 60 !important; pointer-events: auto !important; }
   .sidebar { z-index: 70 !important; touch-action: pan-y; }
 }
+
+
+/* Invert the Text Generation brief panel palette: light canvas, dark input surfaces. */
+.brief-panel.surface {
+  background: #f4fff5 !important;
+  border: 1px solid #d7e8da !important;
+  color: #102b19 !important;
+}
+.brief-panel .section-topline h3,
+.brief-panel .field-label {
+  color: #102b19 !important;
+}
+.brief-panel .eyebrow,
+.brief-panel .field-hint {
+  color: #55715d !important;
+}
+.brief-panel .input,
+.brief-panel input:not([type="checkbox"]),
+.brief-panel select,
+.brief-panel textarea {
+  background: #092516 !important;
+  color: #f4fff5 !important;
+  border: 1px solid #17442a !important;
+  color-scheme: dark;
+}
+.brief-panel .input::placeholder,
+.brief-panel input::placeholder,
+.brief-panel textarea::placeholder {
+  color: #b5c8ba !important;
+  opacity: 1;
+}
+.brief-panel .input:focus,
+.brief-panel input:focus,
+.brief-panel select:focus,
+.brief-panel textarea:focus {
+  border-color: #20b85a !important;
+  box-shadow: 0 0 0 3px rgba(32,184,90,.18) !important;
+}
