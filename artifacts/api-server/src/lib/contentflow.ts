@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, type SQL } from "@workspace/db";
+import { and, asc, count, desc, eq, isNotNull, type SQL } from "@workspace/db";
 import {
   brandsTable,
   contentsTable,
   db,
+  paymentsTable,
   usageTable,
   workspacesTable,
   type Workspace,
@@ -18,6 +19,32 @@ const SUBSCRIPTION_STATUSES = [
   "expired",
 ] as const;
 export { currentPeriodEnd, currentPeriodStart } from "./usage-period";
+/**
+ * Resolve a workspace's true monthly usage anchor. For legacy paid workspaces
+ * without subscriptionStartedAt, recover it from the latest successful payment
+ * for the current plan rather than estimating from a clamped renewal date.
+ */
+export async function getWorkspaceUsageAnchor(
+  workspace: Pick<Workspace, "id" | "plan" | "createdAt" | "subscriptionStartedAt">,
+): Promise<Date> {
+  if (workspace.plan === "free") return workspace.createdAt;
+  if (workspace.subscriptionStartedAt) return workspace.subscriptionStartedAt;
+
+  const [latestPaidPayment] = await db
+    .select({ paidAt: paymentsTable.paidAt })
+    .from(paymentsTable)
+    .where(and(
+      eq(paymentsTable.workspaceId, workspace.id),
+      eq(paymentsTable.planId, workspace.plan),
+      eq(paymentsTable.status, "success"),
+      isNotNull(paymentsTable.paidAt),
+    ))
+    .orderBy(desc(paymentsTable.paidAt))
+    .limit(1);
+
+  return latestPaidPayment?.paidAt ?? workspace.createdAt;
+}
+
 
 export async function findWorkspaceForUser(ownerId: string) {
   const [workspace] = await db
@@ -52,13 +79,7 @@ export async function getUsageSummary(
   >,
 ) {
   const now = new Date();
-  // Older paid workspaces may not have a recorded start date. Prefer the
-  // known renewal date minus one billing month, then fall back to creation.
-  const anchor = workspace.plan === "free"
-    ? workspace.createdAt
-    : workspace.subscriptionStartedAt ?? (workspace.planRenewalAt
-      ? new Date(workspace.planRenewalAt.getTime() - 30 * 24 * 60 * 60 * 1000)
-      : workspace.createdAt);
+  const anchor = await getWorkspaceUsageAnchor(workspace);
   const periodStart = currentPeriodStart(anchor, now);
   const plan = getPlanForWorkspace(workspace.plan);
   const [usageRows, brandRows] = await Promise.all([
