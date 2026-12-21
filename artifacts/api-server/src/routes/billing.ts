@@ -575,7 +575,9 @@ router.post("/billing/paystack/webhook", async (req: Request, res) => {
         : receivedPlanCode && proPlanCode && receivedPlanCode === proPlanCode ? "pro" : null;
 
       if (typeof subscriptionCode === "string" && typeof emailToken === "string" && customerEmail && planId) {
-        const [candidate] = await db.select({ id: paymentsTable.id })
+        // Email + plan are not a unique payment identity. If more than one
+        // checkout matches, do not guess which workspace owns this subscription.
+        const candidates = await db.select({ id: paymentsTable.id })
           .from(paymentsTable)
           .where(and(
             eq(paymentsTable.customerEmail, customerEmail),
@@ -584,13 +586,21 @@ router.post("/billing/paystack/webhook", async (req: Request, res) => {
             sql`${paymentsTable.paystackSubscriptionCode} IS NULL`,
           ))
           .orderBy(desc(paymentsTable.createdAt))
-          .limit(1);
-        if (candidate) {
+          .limit(2);
+        if (candidates.length === 1) {
           await db.update(paymentsTable).set({
             paystackSubscriptionCode: subscriptionCode,
             paystackEmailToken: emailToken,
             updatedAt: new Date(),
-          }).where(eq(paymentsTable.id, candidate.id));
+          }).where(and(
+            eq(paymentsTable.id, candidates[0].id),
+            sql`${paymentsTable.paystackSubscriptionCode} IS NULL`,
+          ));
+        } else if (candidates.length > 1) {
+          console.error(
+            "Paystack subscription could not be linked safely: multiple matching payments.",
+            { planId, customerEmail },
+          );
         }
       }
     }
