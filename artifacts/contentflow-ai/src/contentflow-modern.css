@@ -708,3 +708,75 @@ html, body, #root {
     padding-inline: 12px !important;
   }
 }
+
+
+/* Final desktop layout override: use the full viewport beside the fixed sidebar.
+   Grid sizing avoids flex-basis/width conflicts that can leave a narrow content pane. */
+@media (min-width: 761px) {
+  .app-frame {
+    display: grid !important;
+    grid-template-columns: 252px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100vw !important;
+    max-width: none !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .app-frame > .sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    width: 252px !important;
+    min-width: 252px !important;
+    max-width: 252px !important;
+    height: 100dvh;
+  }
+  .app-frame > .main-area {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+  }
+  .app-frame > .main-area > .topbar {
+    width: 100% !important;
+    padding-inline: clamp(28px, 4vw, 72px) !important;
+  }
+  .app-frame > .main-area > .page-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: clamp(28px, 3vw, 48px) clamp(28px, 4.5vw, 76px) 64px !important;
+  }
+}
+@media (min-width: 1500px) {
+  .app-frame > .sidebar {
+    width: 272px !important;
+    min-width: 272px !important;
+    max-width: 272px !important;
+  }
+  .app-frame {
+    grid-template-columns: 272px minmax(0, 1fr) !important;
+  }
+  .app-frame > .main-area > .page-wrap {
+    padding-inline: clamp(64px, 5vw, 104px) !important;
+  }
+}
+@media (max-width: 760px) {
+  .app-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+  }
+  .app-frame > .main-area {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
