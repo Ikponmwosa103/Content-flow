@@ -5,6 +5,7 @@ import { db, generationRequestsTable, paymentsTable, usageTable, workspacesTable
 import { requireAuth, getAuthenticatedUserId } from "../middlewares/requireAuth";
 import { PLAN_OPTIONS } from "../lib/plans";
 import { monthlyAnniversary } from "../lib/usage-period";
+import { getAllowedCorsOrigins, isAllowedCorsOrigin } from "../lib/cors-policy";
 
 const router: IRouter = Router();
 
@@ -96,7 +97,38 @@ function validSignature(
 router.post("/billing/initialize", requireAuth, async (req, res) => {
   try {
     const userId = getAuthenticatedUserId(res);
-    const { planId, email } = req.body ?? {};
+    const { planId, email, callbackUrl } = req.body ?? {};
+
+    // Return Paystack to the same frontend origin that initiated checkout.
+    // This avoids sending users to an older deployment hostname where their
+    // Clerk browser session would not exist.
+    const requestOrigin = req.header("Origin");
+    if (
+      typeof callbackUrl !== "string" ||
+      !requestOrigin ||
+      !isAllowedCorsOrigin(requestOrigin, req.header("host"), getAllowedCorsOrigins())
+    ) {
+      res.status(400).json({ error: "The payment return address is not allowed." });
+      return;
+    }
+
+    let verifiedCallbackUrl: URL;
+    try {
+      verifiedCallbackUrl = new URL(callbackUrl);
+    } catch {
+      res.status(400).json({ error: "Invalid payment return address." });
+      return;
+    }
+
+    if (
+      verifiedCallbackUrl.origin !== new URL(requestOrigin).origin ||
+      !verifiedCallbackUrl.pathname.endsWith("/pricing") ||
+      verifiedCallbackUrl.searchParams.get("payment") !== "callback" ||
+      verifiedCallbackUrl.hash
+    ) {
+      res.status(400).json({ error: "Invalid payment return address." });
+      return;
+    }
 
     if (!validPlan(planId)) {
       res.status(400).json({ error: "Choose a valid paid plan." });
@@ -168,7 +200,7 @@ router.post("/billing/initialize", requireAuth, async (req, res) => {
         currency: "NGN",
         reference,
         plan: paystackPlanCode,
-        callback_url: process.env.PAYSTACK_CALLBACK_URL,
+        callback_url: verifiedCallbackUrl.toString(),
         metadata: {
           workspaceId: workspace.id,
           ownerId: userId,
