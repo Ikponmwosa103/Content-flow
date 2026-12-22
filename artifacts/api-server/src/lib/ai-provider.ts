@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 export const AI_REQUEST_TIMEOUT_MS = 90_000;
 export const MAX_GENERATION_PROMPT_CHARS = 12_000;
-export const MAX_GENERATION_OUTPUT_TOKENS = 1_200;
+export const MAX_GENERATION_OUTPUT_TOKENS = 5_000;
 export const MAX_GENERATED_TITLE_CHARS = 160;
 export const MAX_GENERATED_BODY_CHARS = 10_000;
 
