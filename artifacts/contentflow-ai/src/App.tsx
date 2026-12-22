@@ -519,8 +519,8 @@ function Calendar() {
     const stableId = plannerRequestId.current ?? crypto.randomUUID();
     plannerRequestId.current = stableId;
     const brief = [
-      'Create a practical social content calendar as STRICT JSON only. Do not use markdown fences or explanatory text.',
-      'Return an object with a "posts" array. Each post must contain: day (integer from the allowed days), title (short), body (complete original post copy), platform (one of instagram, facebook, linkedin, x, tiktok, blog, email), contentType (one of caption, post, thread, blog, email).',
+      'Create a practical social content calendar with exactly 8 varied posts, spread across the allowed days. Never use markdown fences.',
+      'IMPORTANT: The generation API requires an outer JSON object with exactly two string fields: title and body. Set title to a short name for the monthly plan. Set body to a JSON-encoded string containing an object with a "posts" array. Each post must contain: day (integer from the allowed days), title (short), body (complete original post copy), platform (one of instagram, facebook, linkedin, x, tiktok, blog, email), contentType (one of caption, post, thread, blog, email). Do not put the posts array outside the body string.',
       'Create 8 varied posts, spread across the available days. Avoid duplicate angles. Include a mix of educational, community, story, proof and promotional content. Never invent testimonials, statistics or product claims.',
       'Allowed day numbers for the selected month: ' + availableDays.join(', ') + '.',
       'Business objective: ' + (plannerGoal.trim() || 'Build awareness, trust and meaningful engagement.'),
