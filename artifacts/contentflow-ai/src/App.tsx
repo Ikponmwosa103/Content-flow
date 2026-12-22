@@ -831,7 +831,11 @@ function Pricing() {
             Authorization: `Bearer ${token}`,
           },
           credentials: 'include',
-          body: JSON.stringify({ planId, email }),
+          body: JSON.stringify({
+            planId,
+            email,
+            callbackUrl: `${window.location.origin}${basePath}/pricing?payment=callback`,
+          }),
         },
       );
 
